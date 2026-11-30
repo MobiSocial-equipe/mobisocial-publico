@@ -45,7 +45,7 @@ Plataforma de mobilidade urbana voltada à criação de rotas inteligentes, agen
 | **Serviço de Usuários** | `...mobisocial.user` · schema `users` | Cadastro de passageiros/motoristas, veículos, login JWT e perfis tarifários (`COMMON`, `STUDENT`, `SOCIAL`) |
 | **Serviço de Rotas e Corridas** | `...mobisocial.ride` · schema `rides` | Gestão de rotas (`/api/routes`), agendamento compartilhado (`/api/rides`) e publicação em `payments.process` |
 | **Serviço de Pagamentos** | `...mobisocial.payment` · schema `payments` | Consumo de `payments.process`, cálculo de rateio/subsídio social, cobrança no gateway e publicação em `notifications.dispatch` |
-| **Serviço de Notificações** | `...mobisocial.notification` · schema `notifications` | Consumo de `notifications.dispatch`, emissão de confirmações e histórico no PostgreSQL |
+| **Serviço de Notificações** | `...mobisocial.notification` · tabela `notifications.notifications` | Consumo de `notifications.dispatch`, emissão de confirmações e histórico via `NotificationRepository`, consultável por passageiro e corrida |
 | **RabbitMQ + PostgreSQL** | [`docker-compose.yml`](./docker-compose.yml) | Filas duráveis (`payments.process`, `notifications.dispatch` + DLQs) e banco relacional com schemas isolados via Flyway |
 
 ---

@@ -74,6 +74,8 @@ O `PaymentEventListener` consome o evento `RideScheduledEvent` da fila `payments
 
 O `NotificationEventListener` consome o evento `PaymentProcessedEvent` da fila `notifications.dispatch` (**AMQP**) e delega ao `NotificationService` a formatação e emissão dos avisos de corrida e pagamento aprovado. Em seguida, o `NotificationRepository` grava o histórico de envios no **PostgreSQL** via **JDBC**.
 
+A entidade `notification.model.Notification` é persistida em `notifications.notifications`, com UUID gerado pelo JPA, identificadores `passenger_id` e `ride_id`, `message` de até 500 caracteres e `sent_at`. Todos os campos são obrigatórios. O `notification.repository.NotificationRepository` consulta o histórico por passageiro (`findByPassengerId`) e corrida (`findByRideId`), com índices próprios e sem chaves estrangeiras entre schemas (ADR 01 e 03).
+
 ## 4. C4 Nível 4: Diagramas de Código e Classes
 
 ### 4.1. Diagramas de Código no Structurizr (`workspace.dsl`)
@@ -392,6 +394,8 @@ classDiagram
     class NotificationRepository {
         <<interface>>
         +save(notification) Notification
+        +findByPassengerId(passengerId) List~Notification~
+        +findByRideId(rideId) List~Notification~
     }
 
     class Notification {
