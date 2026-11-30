@@ -29,6 +29,8 @@ docker compose up -d
 
 Ao iniciar a aplicação, o **Flyway** aplica automaticamente as migrations versionadas de `src/main/resources/db/migration/` (iniciando pela criação dos schemas `users`, `rides`, `payments` e `notifications`).
 
+A migration do módulo `notifications/` cria a tabela `notifications.notifications` e os índices em `passenger_id` e `ride_id`. O UUID é gerado pelo JPA; `passenger_id`, `ride_id`, `message` (`VARCHAR(500)`) e `sent_at` (`TIMESTAMP`) são obrigatórios, sem chaves estrangeiras para outros schemas.
+
 Para gerar novas migrations SQL por módulo durante o desenvolvimento, use o script [`scripts/create-migration.sh`](../scripts/create-migration.sh) conforme documentado em [`src/main/resources/db/migration/README.md`](../src/main/resources/db/migration/README.md):
 
 ```bash
@@ -43,6 +45,16 @@ Na raiz do repositório, execute os testes ou inicie os serviços do MobiSocial 
 ./mvnw test
 ./mvnw spring-boot:run
 ```
+
+Os testes de `NotificationRepository` usam o PostgreSQL real configurado em `application.properties` e nas variáveis locais, sem H2 ou Testcontainers. Inicie o serviço `postgres` do Compose antes de executá-los (`docker compose up -d postgres`). O Flyway fica ativo e o Hibernate usa `ddl-auto=validate` nesses testes; cada caso sofre rollback. São cobertos geração de UUID, consultas por passageiro e corrida, restrições `NOT NULL`, limite de 500 caracteres e o contrato de construção usado pelo `NotificationService` (construtor vazio e setters, sem atribuir o id). O teste geral de contexto também carrega os componentes RabbitMQ; para a suíte completa, use `docker compose up -d`.
+
+Sem PostgreSQL acessível, os testes de repositório falham ao conectar, sem serem ignorados. Para executar apenas os testes da entidade, que não precisam de infraestrutura:
+
+```bash
+bash ./mvnw -Dtest=NotificationTest test
+```
+
+Se `./mvnw` retornar `Permission denied` por falta de permissão de execução, use `bash ./mvnw test` (ou `bash ./mvnw spring-boot:run`).
 
 ## 4. Testar o Fluxo Principal (Usuários/JWT + Agendamento + Evento de Pagamento + Notificação)
 
