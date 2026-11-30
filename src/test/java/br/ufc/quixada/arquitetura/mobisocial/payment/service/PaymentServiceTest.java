@@ -160,4 +160,33 @@ class PaymentServiceTest {
         verify(paymentRepository, never()).save(any());
         verify(paymentEventPublisher, never()).publishPaymentProcessed(any());
     }
+
+    @Test
+    void shouldRejectEventWithoutPassengerId() {
+        RideScheduledEvent invalidEvent = RideScheduledEvent.of(
+                UUID.randomUUID(), UUID.randomUUID(), null, TariffProfile.COMMON, false, 1, "PIX", new BigDecimal("5.00"));
+
+        assertThrows(IllegalArgumentException.class, () -> paymentService.processPayment(invalidEvent));
+
+        verify(paymentRepository, never()).findByRideId(any());
+        verify(paymentGatewayClient, never()).charge(any(), any());
+        verify(paymentRepository, never()).save(any());
+        verify(paymentEventPublisher, never()).publishPaymentProcessed(any());
+    }
+
+    @Test
+    void shouldRejectEventWithoutPaymentMethod() {
+        RideScheduledEvent nullMethodEvent = RideScheduledEvent.of(
+                UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID(), TariffProfile.COMMON, false, 1, null, new BigDecimal("5.00"));
+        RideScheduledEvent blankMethodEvent = RideScheduledEvent.of(
+                UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID(), TariffProfile.COMMON, false, 1, "   ", new BigDecimal("5.00"));
+
+        assertThrows(IllegalArgumentException.class, () -> paymentService.processPayment(nullMethodEvent));
+        assertThrows(IllegalArgumentException.class, () -> paymentService.processPayment(blankMethodEvent));
+
+        verify(paymentRepository, never()).findByRideId(any());
+        verify(paymentGatewayClient, never()).charge(any(), any());
+        verify(paymentRepository, never()).save(any());
+        verify(paymentEventPublisher, never()).publishPaymentProcessed(any());
+    }
 }
