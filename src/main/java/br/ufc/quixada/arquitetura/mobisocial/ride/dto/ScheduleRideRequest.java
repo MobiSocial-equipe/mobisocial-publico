@@ -1,5 +1,6 @@
 package br.ufc.quixada.arquitetura.mobisocial.ride.dto;
 
+import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import java.util.UUID;
 
@@ -15,7 +16,7 @@ public record ScheduleRideRequest(
 
         boolean sharedRide,
 
-        @NotNull(message = "O método de pagamento é obrigatório")
+        @NotBlank(message = "O método de pagamento é obrigatório")
         String paymentMethod
 ) {
 }

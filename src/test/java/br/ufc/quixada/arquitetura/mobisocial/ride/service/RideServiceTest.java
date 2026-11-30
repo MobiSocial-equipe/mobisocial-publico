@@ -21,6 +21,7 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -117,7 +118,7 @@ class RideServiceTest {
     }
 
     @Test
-    @DisplayName("Deve lançar exceção quando o token JWT for ausente ou inválido")
+    @DisplayName("Deve lançar ResponseStatusException quando o token JWT for ausente ou inválido")
     void shouldThrowExceptionWhenJwtInvalid() {
         ScheduleRideRequest request = new ScheduleRideRequest(
                 passengerId,
@@ -126,12 +127,12 @@ class RideServiceTest {
                 "PIX"
         );
 
-        assertThrows(IllegalArgumentException.class, () -> rideService.scheduleRide(request, ""));
-        assertThrows(IllegalArgumentException.class, () -> rideService.scheduleRide(request, null));
+        assertThrows(ResponseStatusException.class, () -> rideService.scheduleRide(request, ""));
+        assertThrows(ResponseStatusException.class, () -> rideService.scheduleRide(request, null));
     }
 
     @Test
-    @DisplayName("Deve lançar exceção quando a rota não for encontrada")
+    @DisplayName("Deve lançar ResponseStatusException quando a rota não for encontrada")
     void shouldThrowExceptionWhenRouteNotFound() {
         UUID invalidRouteId = UUID.randomUUID();
         ScheduleRideRequest request = new ScheduleRideRequest(
@@ -143,7 +144,7 @@ class RideServiceTest {
 
         when(routeRepository.findById(invalidRouteId)).thenReturn(Optional.empty());
 
-        assertThrows(IllegalArgumentException.class, () -> rideService.scheduleRide(request, "Bearer token"));
+        assertThrows(ResponseStatusException.class, () -> rideService.scheduleRide(request, "Bearer token"));
     }
 
     @Test

@@ -19,7 +19,7 @@ public class MapsClient {
         if (origin == null || destination == null) {
             return BigDecimal.valueOf(5.0).setScale(2, RoundingMode.HALF_UP);
         }
-        int factor = Math.abs(origin.hashCode() ^ destination.hashCode()) % 20 + 3;
+        int factor = Math.floorMod(origin.hashCode() ^ destination.hashCode(), 20) + 3;
         return BigDecimal.valueOf(factor).setScale(2, RoundingMode.HALF_UP);
     }
 

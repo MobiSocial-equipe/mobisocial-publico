@@ -5,7 +5,6 @@ import br.ufc.quixada.arquitetura.mobisocial.ride.repository.RouteRepository;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
-import java.util.UUID;
 
 /**
  * Componente responsável pelo pareamento de rotas compartilhadas e validação de capacidade de assentos (C4 Nível 3).

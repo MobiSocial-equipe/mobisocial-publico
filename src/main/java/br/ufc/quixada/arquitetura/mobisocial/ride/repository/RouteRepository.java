@@ -18,7 +18,7 @@ public interface RouteRepository extends JpaRepository<Route, UUID> {
     List<Route> findByOriginAndDestination(String origin, String destination);
 
     @Query("SELECT r FROM Route r WHERE r.occupiedSeats < r.maxSeats AND " +
-           "(:origin IS NULL OR r.origin = :origin) AND " +
-           "(:destination IS NULL OR r.destination = :destination)")
+           "(:origin IS NULL OR r.origin = CAST(:origin AS string)) AND " +
+           "(:destination IS NULL OR r.destination = CAST(:destination AS string))")
     List<Route> findAvailableRoutes(@Param("origin") String origin, @Param("destination") String destination);
 }

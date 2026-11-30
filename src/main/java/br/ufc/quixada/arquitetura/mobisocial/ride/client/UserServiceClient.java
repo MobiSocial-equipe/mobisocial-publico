@@ -20,6 +20,7 @@ public class UserServiceClient {
      * @return Perfil tarifário do passageiro
      */
     public TariffProfile getTariffProfile(UUID passengerId, String jwt) {
+        // TODO: Integrar chamada HTTP real (RestClient/WebClient) com o PR do Serviço de Usuários + SecurityConfig/OAuth2ResourceServer
         if (passengerId == null) {
             return TariffProfile.COMMON;
         }

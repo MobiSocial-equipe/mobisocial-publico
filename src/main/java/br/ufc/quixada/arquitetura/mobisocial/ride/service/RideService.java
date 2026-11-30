@@ -13,8 +13,12 @@ import br.ufc.quixada.arquitetura.mobisocial.ride.model.Route;
 import br.ufc.quixada.arquitetura.mobisocial.ride.repository.RideRepository;
 import br.ufc.quixada.arquitetura.mobisocial.ride.repository.RouteRepository;
 import br.ufc.quixada.arquitetura.mobisocial.user.model.TariffProfile;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -54,7 +58,8 @@ public class RideService {
      * Valida um token JWT (método auxiliar exigido pelo diagrama C4 Nível 4).
      */
     public boolean validateJwt(String jwt) {
-        return jwt != null && !jwt.isBlank();
+        // TODO: Integrar validação JWT robusta com o SecurityConfig / OAuth2 Resource Server do Serviço de Usuários
+        return jwt != null && !jwt.isBlank() && jwt.startsWith("Bearer ");
     }
 
     /**
@@ -83,18 +88,22 @@ public class RideService {
      */
     @Transactional
     public RideResponse scheduleRide(ScheduleRideRequest request, String jwt) {
-        // 1. Validação de JWT
+        // 1. Validação de JWT (401 Unauthorized)
         if (!validateJwt(jwt)) {
-            throw new IllegalArgumentException("Token JWT ausente ou inválido.");
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Token JWT ausente, inválido ou mal formatado.");
         }
 
-        // 2. Busca a rota solicitada
+        // 2. Busca a rota solicitada (404 Not Found)
         Route route = routeRepository.findById(request.routeId())
-                .orElseThrow(() -> new IllegalArgumentException("Rota não encontrada com o ID: " + request.routeId()));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Rota não encontrada com o ID: " + request.routeId()));
 
-        // 3. Aloca o passageiro na rota e atualiza assentos ocupados
-        routeMatchingComponent.allocatePassenger(route);
-        routeRepository.save(route);
+        // 3. Aloca o passageiro na rota e atualiza assentos ocupados (409 Conflict se lotada)
+        try {
+            routeMatchingComponent.allocatePassenger(route);
+            routeRepository.save(route);
+        } catch (IllegalStateException e) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, e.getMessage());
+        }
 
         // 4. Consulta o perfil tarifário no Serviço de Usuários (HTTP/REST)
         TariffProfile tariffProfile = userServiceClient.getTariffProfile(request.passengerId(), jwt);
@@ -114,7 +123,7 @@ public class RideService {
         );
         Ride savedRide = rideRepository.save(ride);
 
-        // 7. Constrói e publica o evento RideScheduledEvent na fila payments.process do RabbitMQ
+        // 7. Constrói o evento RideScheduledEvent
         RideScheduledEvent event = RideScheduledEvent.of(
                 savedRide.getId(),
                 route.getId(),
@@ -125,9 +134,21 @@ public class RideService {
                 savedRide.getPaymentMethod(),
                 distanceKm
         );
-        rideEventPublisher.publishRideScheduled(event);
 
-        // 8. Retorna o DTO de resposta
+        // 8. Publica no RabbitMQ (ADR 02): Pós-commit se transação ativa, envio direto se ausente (testes unitários)
+        Runnable publishTask = () -> rideEventPublisher.publishRideScheduled(event);
+        if (TransactionSynchronizationManager.isActualTransactionActive()) {
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                @Override
+                public void afterCommit() {
+                    publishTask.run();
+                }
+            });
+        } else {
+            publishTask.run();
+        }
+
+        // 9. Retorna o DTO de resposta
         return RideResponse.fromEntity(savedRide);
     }
 
@@ -137,7 +158,7 @@ public class RideService {
     @Transactional(readOnly = true)
     public RideResponse getRideStatus(UUID rideId) {
         Ride ride = rideRepository.findById(rideId)
-                .orElseThrow(() -> new IllegalArgumentException("Corrida não encontrada com o ID: " + rideId));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Corrida não encontrada com o ID: " + rideId));
         return RideResponse.fromEntity(ride);
     }
 
@@ -147,7 +168,7 @@ public class RideService {
     @Transactional(readOnly = true)
     public RouteResponse getRoute(UUID routeId) {
         Route route = routeRepository.findById(routeId)
-                .orElseThrow(() -> new IllegalArgumentException("Rota não encontrada com o ID: " + routeId));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Rota não encontrada com o ID: " + routeId));
         return RouteResponse.fromEntity(route);
     }
 
