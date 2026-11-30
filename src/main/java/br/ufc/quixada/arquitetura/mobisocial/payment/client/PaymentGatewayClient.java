@@ -48,7 +48,7 @@ public class PaymentGatewayClient {
 
         String normalizedMethod = paymentMethod.trim().toUpperCase(Locale.ROOT);
 
-        if (normalizedMethod.startsWith("VOUCHER")) {
+        if (isSocialVoucher(normalizedMethod)) {
             return validateSocialVoucher(normalizedMethod);
         }
 
@@ -77,9 +77,7 @@ public class PaymentGatewayClient {
         }
 
         String normalizedCode = voucherCode.trim().toUpperCase(Locale.ROOT);
-        boolean valid = normalizedCode.startsWith("VOUCHER")
-                || normalizedCode.startsWith("UBS")
-                || normalizedCode.startsWith("SOCIAL");
+        boolean valid = isSocialVoucher(normalizedCode);
 
         if (valid) {
             LOGGER.info("Voucher social validado com sucesso no Gateway Externo: código={}.", normalizedCode);
@@ -87,5 +85,11 @@ public class PaymentGatewayClient {
             LOGGER.warn("Voucher social recusado no Gateway Externo: código={}.", normalizedCode);
         }
         return valid;
+    }
+
+    private boolean isSocialVoucher(String normalizedCode) {
+        return normalizedCode.startsWith("VOUCHER")
+                || normalizedCode.startsWith("UBS")
+                || normalizedCode.startsWith("SOCIAL");
     }
 }
