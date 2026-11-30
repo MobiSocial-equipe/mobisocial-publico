@@ -15,6 +15,8 @@ class PaymentGatewayClientTest {
         assertTrue(client.charge(new BigDecimal("12.50"), "PIX"));
         assertTrue(client.charge(new BigDecimal("20.00"), "CARTAO"));
         assertTrue(client.charge(new BigDecimal("5.00"), "VOUCHER_SOCIAL"));
+        assertTrue(client.charge(new BigDecimal("5.00"), "UBS-2026"));
+        assertTrue(client.charge(new BigDecimal("5.00"), "SOCIAL-ALUNO"));
     }
 
     @Test
