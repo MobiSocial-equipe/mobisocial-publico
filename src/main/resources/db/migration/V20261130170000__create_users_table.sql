@@ -1,0 +1,8 @@
+CREATE TABLE users.users (
+    id UUID PRIMARY KEY,
+    name VARCHAR(120) NOT NULL,
+    email VARCHAR(254) NOT NULL UNIQUE,
+    password_hash VARCHAR(60) NOT NULL,
+    tariff_profile VARCHAR(20) NOT NULL DEFAULT 'COMMON',
+    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+);

@@ -1,7 +1,12 @@
 package br.ufc.quixada.arquitetura.mobisocial.ride.client;
 
 import br.ufc.quixada.arquitetura.mobisocial.user.model.TariffProfile;
+import br.ufc.quixada.arquitetura.mobisocial.user.dto.TariffProfileResponse;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
+import org.springframework.web.client.RestClient;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.UUID;
 
@@ -12,6 +17,14 @@ import java.util.UUID;
 @Component
 public class UserServiceClient {
 
+    private final RestClient restClient;
+
+    public UserServiceClient(
+            RestClient.Builder restClientBuilder,
+            @Value("${mobisocial.user-service.base-url:http://localhost:8080}") String baseUrl) {
+        this.restClient = restClientBuilder.baseUrl(baseUrl).build();
+    }
+
     /**
      * Consulta o perfil tarifário do passageiro no Serviço de Usuários.
      *
@@ -20,10 +33,18 @@ public class UserServiceClient {
      * @return Perfil tarifário do passageiro
      */
     public TariffProfile getTariffProfile(UUID passengerId, String jwt) {
-        // TODO: Integrar chamada HTTP real (RestClient/WebClient) com o PR do Serviço de Usuários + SecurityConfig/OAuth2ResourceServer
-        if (passengerId == null) {
-            return TariffProfile.COMMON;
+        if (passengerId == null || jwt == null || jwt.isBlank()) {
+            throw new IllegalArgumentException("ID do passageiro e token JWT são obrigatórios.");
         }
-        return TariffProfile.COMMON;
+
+        TariffProfileResponse response = restClient.get()
+                .uri("/api/users/{userId}/tariff-profile", passengerId)
+                .header("Authorization", jwt)
+                .retrieve()
+                .body(TariffProfileResponse.class);
+        if (response == null || !passengerId.equals(response.userId()) || response.tariffProfile() == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "Resposta inválida do Serviço de Usuários.");
+        }
+        return response.tariffProfile();
     }
 }
