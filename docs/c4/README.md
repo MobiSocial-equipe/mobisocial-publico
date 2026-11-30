@@ -394,14 +394,16 @@ classDiagram
     class NotificationRepository {
         <<interface>>
         +save(notification) Notification
-        +findByPassengerId(passengerId) List~Notification~
+        +findByEventId(eventId) Optional~Notification~
+        +findByRecipientId(recipientId) List~Notification~
         +findByRideId(rideId) List~Notification~
     }
 
     class Notification {
         <<entity>>
         -UUID id
-        -UUID passengerId
+        -UUID eventId
+        -UUID recipientId
         -UUID rideId
         -String message
         -LocalDateTime sentAt

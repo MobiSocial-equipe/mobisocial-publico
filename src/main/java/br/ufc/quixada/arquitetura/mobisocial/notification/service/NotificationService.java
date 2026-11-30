@@ -6,6 +6,7 @@ import br.ufc.quixada.arquitetura.mobisocial.notification.repository.Notificatio
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -41,7 +42,8 @@ public class NotificationService {
     }
 
     /**
-     * Formata e envia a confirmação de pagamento e corrida a partir de um {@link PaymentProcessedEvent}.
+     * Formata e envia a confirmação de pagamento e corrida a partir de um {@link PaymentProcessedEvent},
+     * garantindo idempotência pelo {@code eventId} (ADR 02).
      *
      * @param event evento com os dados do pagamento processado
      * @return registro persistido da notificação enviada ao passageiro
@@ -50,8 +52,19 @@ public class NotificationService {
     public Notification sendConfirmation(PaymentProcessedEvent event) {
         Objects.requireNonNull(event, "PaymentProcessedEvent não pode ser nulo");
 
+        if (event.eventId() != null) {
+            Optional<Notification> existing = notificationRepository.findByEventId(event.eventId());
+            if (existing.isPresent()) {
+                log.info(
+                        "Evento PaymentProcessedEvent já processado anteriormente (idempotência): eventId={}, rideId={}",
+                        event.eventId(),
+                        event.rideId());
+                return existing.get();
+            }
+        }
+
         String message = formatConfirmationMessage(event);
-        return notifyPassenger(event.passengerId(), event.rideId(), message);
+        return notifyRecipient(event.passengerId(), event.rideId(), message, event.eventId(), "passageiro");
     }
 
     /**
@@ -65,9 +78,7 @@ public class NotificationService {
     @Transactional
     public Notification notifyPassenger(UUID passengerId, UUID rideId, String message) {
         Objects.requireNonNull(passengerId, "passengerId não pode ser nulo");
-        log.info("Emitindo notificação ao passageiro: passengerId={}, rideId={}, message={}", passengerId, rideId, message);
-        sendEmailIfConfigured(defaultRecipientEmail, DEFAULT_SUBJECT, message);
-        return persistNotification(passengerId, rideId, message);
+        return notifyRecipient(passengerId, rideId, message, null, "passageiro");
     }
 
     /**
@@ -81,9 +92,7 @@ public class NotificationService {
     @Transactional
     public Notification notifyDriver(UUID driverId, UUID rideId, String message) {
         Objects.requireNonNull(driverId, "driverId não pode ser nulo");
-        log.info("Emitindo notificação ao motorista: driverId={}, rideId={}, message={}", driverId, rideId, message);
-        sendEmailIfConfigured(defaultRecipientEmail, DEFAULT_SUBJECT, message);
-        return persistNotification(driverId, rideId, message);
+        return notifyRecipient(driverId, rideId, message, null, "motorista");
     }
 
     /**
@@ -113,27 +122,42 @@ public class NotificationService {
         log.info("E-mail enviado via SMTP para {}", to);
     }
 
+    private Notification notifyRecipient(
+            UUID recipientId,
+            UUID rideId,
+            String message,
+            UUID eventId,
+            String recipientLabel) {
+        Objects.requireNonNull(rideId, "rideId não pode ser nulo");
+        if (message == null || message.isBlank()) {
+            throw new IllegalArgumentException("message não pode ser nula ou vazia");
+        }
+
+        log.info(
+                "Emitindo notificação ao {}: recipientId={}, rideId={}, eventId={}, message={}",
+                recipientLabel,
+                recipientId,
+                rideId,
+                eventId,
+                message);
+        sendEmailIfConfigured(defaultRecipientEmail, DEFAULT_SUBJECT, message);
+
+        Notification notification = new Notification();
+        notification.setEventId(eventId);
+        notification.setRecipientId(recipientId);
+        notification.setRideId(rideId);
+        notification.setMessage(message);
+        notification.setSentAt(LocalDateTime.now());
+
+        return notificationRepository.save(notification);
+    }
+
     private void sendEmailIfConfigured(String to, String subject, String body) {
         if (to == null || to.isBlank()) {
             log.warn("MAIL_DEFAULT_TO não configurado; envio SMTP ignorado para esta notificação.");
             return;
         }
         sendEmail(to, subject, body);
-    }
-
-    private Notification persistNotification(UUID recipientId, UUID rideId, String message) {
-        Objects.requireNonNull(rideId, "rideId não pode ser nulo");
-        if (message == null || message.isBlank()) {
-            throw new IllegalArgumentException("message não pode ser nula ou vazia");
-        }
-
-        Notification notification = new Notification();
-        notification.setPassengerId(recipientId);
-        notification.setRideId(rideId);
-        notification.setMessage(message);
-        notification.setSentAt(LocalDateTime.now());
-
-        return notificationRepository.save(notification);
     }
 
     private String formatConfirmationMessage(PaymentProcessedEvent event) {
