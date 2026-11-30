@@ -60,6 +60,14 @@ public class PaymentService {
         if (event == null || event.rideId() == null) {
             throw new IllegalArgumentException("Evento de corrida agendada inválido: rideId é obrigatório.");
         }
+        if (event.passengerId() == null) {
+            throw new IllegalArgumentException("Evento de corrida agendada inválido: passengerId é obrigatório.");
+        }
+        if (event.paymentMethod() == null || event.paymentMethod().isBlank()) {
+            throw new IllegalArgumentException("Evento de corrida agendada inválido: paymentMethod é obrigatório.");
+        }
+
+        String paymentMethod = event.paymentMethod().trim();
 
         Optional<Payment> existingPayment = paymentRepository.findByRideId(event.rideId());
         if (existingPayment.isPresent()) {
@@ -76,7 +84,7 @@ public class PaymentService {
                 event.distanceKm(),
                 event.passengerCount());
 
-        boolean approved = paymentGatewayClient.charge(finalAmount, event.paymentMethod());
+        boolean approved = paymentGatewayClient.charge(finalAmount, paymentMethod);
         String status = approved ? STATUS_APPROVED : STATUS_DECLINED;
 
         Payment payment = new Payment(
@@ -85,7 +93,7 @@ public class PaymentService {
                 event.passengerId(),
                 event.eventId(),
                 finalAmount,
-                event.paymentMethod(),
+                paymentMethod,
                 status,
                 LocalDateTime.now());
 
