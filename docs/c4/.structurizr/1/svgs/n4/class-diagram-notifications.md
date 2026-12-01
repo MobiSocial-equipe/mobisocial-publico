@@ -25,6 +25,8 @@ classDiagram
     class NotificationRepository {
         <<interface>>
         +save(notification) Notification
+        +findByPassengerId(passengerId) List~Notification~
+        +findByRideId(rideId) List~Notification~
     }
 
     class Notification {
