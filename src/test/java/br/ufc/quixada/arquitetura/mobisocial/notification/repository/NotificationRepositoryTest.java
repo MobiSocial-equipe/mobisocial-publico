@@ -58,19 +58,19 @@ class NotificationRepositoryTest {
     }
 
     @Test
-    void shouldFindOnlyNotificationsForPassenger() {
-        UUID passengerId = UUID.randomUUID();
-        Notification first = notificationRepository.save(notification(passengerId, UUID.randomUUID()));
-        Notification second = notificationRepository.save(notification(passengerId, UUID.randomUUID()));
+    void shouldFindOnlyNotificationsForRecipient() {
+        UUID recipientId = UUID.randomUUID();
+        Notification first = notificationRepository.save(notification(recipientId, UUID.randomUUID()));
+        Notification second = notificationRepository.save(notification(recipientId, UUID.randomUUID()));
         notificationRepository.save(notification(UUID.randomUUID(), first.getRideId()));
         notificationRepository.flush();
         entityManager.clear();
 
-        Set<UUID> ids = notificationRepository.findByPassengerId(passengerId).stream()
+        Set<UUID> ids = notificationRepository.findByRecipientId(recipientId).stream()
                 .map(Notification::getId).collect(Collectors.toSet());
 
         assertEquals(Set.of(first.getId(), second.getId()), ids);
-        assertTrue(notificationRepository.findByPassengerId(UUID.randomUUID()).isEmpty());
+        assertTrue(notificationRepository.findByRecipientId(UUID.randomUUID()).isEmpty());
     }
 
     @Test
@@ -78,7 +78,7 @@ class NotificationRepositoryTest {
         UUID rideId = UUID.randomUUID();
         Notification first = notificationRepository.save(notification(UUID.randomUUID(), rideId));
         Notification second = notificationRepository.save(notification(UUID.randomUUID(), rideId));
-        notificationRepository.save(notification(first.getPassengerId(), UUID.randomUUID()));
+        notificationRepository.save(notification(first.getRecipientId(), UUID.randomUUID()));
         notificationRepository.flush();
         entityManager.clear();
 
@@ -90,7 +90,7 @@ class NotificationRepositoryTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"passengerId", "rideId", "message", "sentAt"})
+    @ValueSource(strings = {"recipientId", "rideId", "message", "sentAt"})
     void shouldRejectNullRequiredColumnInPostgresql(String fieldName) throws ReflectiveOperationException {
         Notification notification = notification(UUID.randomUUID(), UUID.randomUUID());
         Field field = Notification.class.getDeclaredField(fieldName);
@@ -110,9 +110,9 @@ class NotificationRepositoryTest {
         UUID rideId = UUID.randomUUID();
         String message = "Pagamento APROVADO para a corrida " + rideId + ".";
 
-        // Mesmo contrato de construção usado por NotificationService.persistNotification, sem setId.
+        // Mesmo contrato de construção usado por NotificationService.notifyRecipient, sem setId.
         Notification notification = new Notification();
-        notification.setPassengerId(recipientId);
+        notification.setRecipientId(recipientId);
         notification.setRideId(rideId);
         notification.setMessage(message);
         notification.setSentAt(LocalDateTime.now());
@@ -124,7 +124,7 @@ class NotificationRepositoryTest {
         entityManager.clear();
 
         Notification reloaded = notificationRepository.findById(saved.getId()).orElseThrow();
-        assertEquals(recipientId, reloaded.getPassengerId());
+        assertEquals(recipientId, reloaded.getRecipientId());
         assertEquals(rideId, reloaded.getRideId());
         assertEquals(message, reloaded.getMessage());
         // TIMESTAMP do PostgreSQL tem precisão de microssegundos.
@@ -154,9 +154,9 @@ class NotificationRepositoryTest {
         assertEquals("22001", cause.getSQLState()); // VARCHAR(500) verificado pelo PostgreSQL.
     }
 
-    private Notification notification(UUID passengerId, UUID rideId) {
+    private Notification notification(UUID recipientId, UUID rideId) {
         Notification notification = new Notification();
-        notification.setPassengerId(passengerId);
+        notification.setRecipientId(recipientId);
         notification.setRideId(rideId);
         notification.setMessage("Pagamento aprovado para a corrida.");
         notification.setSentAt(LocalDateTime.of(2026, 11, 30, 12, 0));

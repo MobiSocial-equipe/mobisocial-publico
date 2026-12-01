@@ -21,8 +21,11 @@ public class Notification {
     @Column(name = "id", nullable = false)
     private UUID id;
 
-    @Column(name = "passenger_id", nullable = false)
-    private UUID passengerId;
+    @Column(name = "event_id", unique = true)
+    private UUID eventId;
+
+    @Column(name = "recipient_id", nullable = false)
+    private UUID recipientId;
 
     @Column(name = "ride_id", nullable = false)
     private UUID rideId;
@@ -44,12 +47,20 @@ public class Notification {
         this.id = id;
     }
 
-    public UUID getPassengerId() {
-        return passengerId;
+    public UUID getEventId() {
+        return eventId;
     }
 
-    public void setPassengerId(UUID passengerId) {
-        this.passengerId = passengerId;
+    public void setEventId(UUID eventId) {
+        this.eventId = eventId;
+    }
+
+    public UUID getRecipientId() {
+        return recipientId;
+    }
+
+    public void setRecipientId(UUID recipientId) {
+        this.recipientId = recipientId;
     }
 
     public UUID getRideId() {

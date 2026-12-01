@@ -25,19 +25,22 @@ class NotificationTest {
     void shouldExposeNotificationGettersAndSetters() {
         Notification notification = new Notification();
         UUID id = UUID.randomUUID();
-        UUID passengerId = UUID.randomUUID();
+        UUID eventId = UUID.randomUUID();
+        UUID recipientId = UUID.randomUUID();
         UUID rideId = UUID.randomUUID();
         LocalDateTime sentAt = LocalDateTime.of(2026, 11, 30, 12, 0);
 
         assertNull(notification.getId());
         notification.setId(id);
-        notification.setPassengerId(passengerId);
+        notification.setEventId(eventId);
+        notification.setRecipientId(recipientId);
         notification.setRideId(rideId);
         notification.setMessage("Pagamento aprovado para a corrida.");
         notification.setSentAt(sentAt);
 
         assertEquals(id, notification.getId());
-        assertEquals(passengerId, notification.getPassengerId());
+        assertEquals(eventId, notification.getEventId());
+        assertEquals(recipientId, notification.getRecipientId());
         assertEquals(rideId, notification.getRideId());
         assertEquals("Pagamento aprovado para a corrida.", notification.getMessage());
         assertEquals(sentAt, notification.getSentAt());
@@ -65,7 +68,7 @@ class NotificationTest {
     }
 
     @ParameterizedTest
-    @CsvSource({"id,id", "passengerId,passenger_id", "rideId,ride_id", "message,message", "sentAt,sent_at"})
+    @CsvSource({"id,id", "recipientId,recipient_id", "rideId,ride_id", "message,message", "sentAt,sent_at"})
     void shouldMapRequiredColumnsInSnakeCase(String fieldName, String columnName) throws NoSuchFieldException {
         Column column = Notification.class.getDeclaredField(fieldName).getAnnotation(Column.class);
 
@@ -80,5 +83,15 @@ class NotificationTest {
 
         assertEquals(500, message.length());
         assertEquals(LocalDateTime.class, Notification.class.getDeclaredField("sentAt").getType());
+    }
+
+    @Test
+    void shouldMapEventIdAsUniqueNullableColumn() throws NoSuchFieldException {
+        Column eventId = Notification.class.getDeclaredField("eventId").getAnnotation(Column.class);
+
+        assertNotNull(eventId);
+        assertEquals("event_id", eventId.name());
+        assertTrue(eventId.unique());
+        assertTrue(eventId.nullable());
     }
 }

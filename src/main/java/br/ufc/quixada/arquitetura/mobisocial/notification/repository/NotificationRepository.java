@@ -2,6 +2,7 @@ package br.ufc.quixada.arquitetura.mobisocial.notification.repository;
 
 import br.ufc.quixada.arquitetura.mobisocial.notification.model.Notification;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
@@ -13,9 +14,14 @@ import org.springframework.stereotype.Repository;
 public interface NotificationRepository extends JpaRepository<Notification, UUID> {
 
     /**
-     * Busca as notificações enviadas ao passageiro informado.
+     * Busca uma notificação pelo identificador do evento de origem para garantir idempotência (ADR 02).
      */
-    List<Notification> findByPassengerId(UUID passengerId);
+    Optional<Notification> findByEventId(UUID eventId);
+
+    /**
+     * Busca as notificações enviadas ao destinatário (passageiro ou motorista) informado.
+     */
+    List<Notification> findByRecipientId(UUID recipientId);
 
     /**
      * Busca as notificações associadas à corrida informada.
