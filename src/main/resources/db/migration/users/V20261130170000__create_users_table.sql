@@ -1,4 +1,4 @@
-CREATE TABLE users.users (
+CREATE TABLE IF NOT EXISTS users.users (
     id UUID PRIMARY KEY,
     name VARCHAR(120) NOT NULL,
     email VARCHAR(254) NOT NULL UNIQUE,
