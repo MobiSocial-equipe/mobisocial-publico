@@ -84,4 +84,14 @@ class NotificationTest {
         assertEquals(500, message.length());
         assertEquals(LocalDateTime.class, Notification.class.getDeclaredField("sentAt").getType());
     }
+
+    @Test
+    void shouldMapEventIdAsUniqueNullableColumn() throws NoSuchFieldException {
+        Column eventId = Notification.class.getDeclaredField("eventId").getAnnotation(Column.class);
+
+        assertNotNull(eventId);
+        assertEquals("event_id", eventId.name());
+        assertTrue(eventId.unique());
+        assertTrue(eventId.nullable());
+    }
 }

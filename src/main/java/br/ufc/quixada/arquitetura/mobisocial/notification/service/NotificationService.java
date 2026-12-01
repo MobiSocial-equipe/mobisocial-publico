@@ -15,6 +15,8 @@ import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 /**
  * Serviço de negócio responsável pela formatação, emissão (e-mail SMTP) e registro de notificações de corrida e pagamento.
@@ -128,19 +130,11 @@ public class NotificationService {
             String message,
             UUID eventId,
             String recipientLabel) {
+        Objects.requireNonNull(recipientId, "recipientId não pode ser nulo");
         Objects.requireNonNull(rideId, "rideId não pode ser nulo");
         if (message == null || message.isBlank()) {
             throw new IllegalArgumentException("message não pode ser nula ou vazia");
         }
-
-        log.info(
-                "Emitindo notificação ao {}: recipientId={}, rideId={}, eventId={}, message={}",
-                recipientLabel,
-                recipientId,
-                rideId,
-                eventId,
-                message);
-        sendEmailIfConfigured(defaultRecipientEmail, DEFAULT_SUBJECT, message);
 
         Notification notification = new Notification();
         notification.setEventId(eventId);
@@ -149,15 +143,43 @@ public class NotificationService {
         notification.setMessage(message);
         notification.setSentAt(LocalDateTime.now());
 
-        return notificationRepository.save(notification);
+        Notification saved = notificationRepository.save(notification);
+
+        log.info(
+                "Notificação registrada para {}: notificationId={}, recipientId={}, rideId={}, eventId={}",
+                recipientLabel,
+                saved.getId(),
+                recipientId,
+                rideId,
+                eventId);
+
+        sendEmailAfterCommit(defaultRecipientEmail, DEFAULT_SUBJECT, message);
+        return saved;
     }
 
-    private void sendEmailIfConfigured(String to, String subject, String body) {
+    private void sendEmailAfterCommit(String to, String subject, String body) {
+        if (TransactionSynchronizationManager.isSynchronizationActive()) {
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                @Override
+                public void afterCommit() {
+                    sendEmailSafely(to, subject, body);
+                }
+            });
+        } else {
+            sendEmailSafely(to, subject, body);
+        }
+    }
+
+    private void sendEmailSafely(String to, String subject, String body) {
         if (to == null || to.isBlank()) {
             log.warn("MAIL_DEFAULT_TO não configurado; envio SMTP ignorado para esta notificação.");
             return;
         }
-        sendEmail(to, subject, body);
+        try {
+            sendEmail(to, subject, body);
+        } catch (RuntimeException ex) {
+            log.error("Falha ao enviar e-mail SMTP para {}: {}", to, ex.getMessage(), ex);
+        }
     }
 
     private String formatConfirmationMessage(PaymentProcessedEvent event) {
