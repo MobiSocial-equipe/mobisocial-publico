@@ -23,7 +23,7 @@ class UserServiceClientTest {
         UUID passengerId = UUID.randomUUID();
         RestClient.Builder restClientBuilder = RestClient.builder();
         MockRestServiceServer server = MockRestServiceServer.bindTo(restClientBuilder).build();
-        server.expect(requestTo("http://users.example/api/users/" + passengerId + "/tariff-profile"))
+        server.expect(requestTo("http://users.example/api/v1/users/" + passengerId + "/tariff-profile"))
                 .andExpect(method(HttpMethod.GET))
                 .andExpect(header("Authorization", "Bearer token"))
                 .andRespond(withStatus(HttpStatus.FORBIDDEN));
