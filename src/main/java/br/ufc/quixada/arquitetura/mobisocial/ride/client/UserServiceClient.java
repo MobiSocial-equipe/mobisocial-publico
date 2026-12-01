@@ -41,7 +41,7 @@ public class UserServiceClient {
         TariffProfileResponse response;
         try {
             response = restClient.get()
-                    .uri("/api/users/{userId}/tariff-profile", passengerId)
+                    .uri("/api/v1/users/{userId}/tariff-profile", passengerId)
                     .header("Authorization", jwt)
                     .retrieve()
                     .body(TariffProfileResponse.class);
