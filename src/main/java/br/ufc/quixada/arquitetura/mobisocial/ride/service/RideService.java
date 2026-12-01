@@ -14,6 +14,8 @@ import br.ufc.quixada.arquitetura.mobisocial.ride.repository.RideRepository;
 import br.ufc.quixada.arquitetura.mobisocial.ride.repository.RouteRepository;
 import br.ufc.quixada.arquitetura.mobisocial.user.model.TariffProfile;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
+import org.springframework.security.oauth2.jwt.JwtException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionSynchronization;
@@ -38,6 +40,7 @@ public class RideService {
     private final UserServiceClient userServiceClient;
     private final MapsClient mapsClient;
     private final RideEventPublisher rideEventPublisher;
+    private final JwtDecoder jwtDecoder;
 
     public RideService(
             RouteRepository routeRepository,
@@ -45,21 +48,34 @@ public class RideService {
             RouteMatchingComponent routeMatchingComponent,
             UserServiceClient userServiceClient,
             MapsClient mapsClient,
-            RideEventPublisher rideEventPublisher) {
+            RideEventPublisher rideEventPublisher,
+            JwtDecoder jwtDecoder) {
         this.routeRepository = routeRepository;
         this.rideRepository = rideRepository;
         this.routeMatchingComponent = routeMatchingComponent;
         this.userServiceClient = userServiceClient;
         this.mapsClient = mapsClient;
         this.rideEventPublisher = rideEventPublisher;
+        this.jwtDecoder = jwtDecoder;
     }
 
     /**
-     * Valida um token JWT (método auxiliar exigido pelo diagrama C4 Nível 4).
+     * Valida assinatura e expiração de um token JWT Bearer via {@link JwtDecoder} (C4 Nível 4).
      */
     public boolean validateJwt(String jwt) {
-        // TODO: Integrar validação JWT robusta com o SecurityConfig / OAuth2 Resource Server do Serviço de Usuários
-        return jwt != null && !jwt.isBlank() && jwt.startsWith("Bearer ");
+        if (jwt == null || !jwt.startsWith("Bearer ")) {
+            return false;
+        }
+        String token = jwt.substring("Bearer ".length()).trim();
+        if (token.isEmpty()) {
+            return false;
+        }
+        try {
+            jwtDecoder.decode(token);
+            return true;
+        } catch (JwtException | IllegalArgumentException ex) {
+            return false;
+        }
     }
 
     /**

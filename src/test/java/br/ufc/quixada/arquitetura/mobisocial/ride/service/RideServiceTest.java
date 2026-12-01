@@ -21,6 +21,9 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
+import org.springframework.security.oauth2.jwt.JwtException;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
@@ -57,6 +60,9 @@ class RideServiceTest {
     @Mock
     private RideEventPublisher rideEventPublisher;
 
+    @Mock
+    private JwtDecoder jwtDecoder;
+
     @InjectMocks
     private RideService rideService;
 
@@ -91,6 +97,7 @@ class RideServiceTest {
                 "PIX"
         );
 
+        when(jwtDecoder.decode("jwt-token-valido")).thenReturn(org.mockito.Mockito.mock(Jwt.class));
         when(routeRepository.findById(routeId)).thenReturn(Optional.of(sampleRoute));
         when(userServiceClient.getTariffProfile(eq(passengerId), any())).thenReturn(TariffProfile.STUDENT);
         when(mapsClient.calculateRouteDistance("Campus Quixadá", "Rodoviária")).thenReturn(BigDecimal.valueOf(12.5));
@@ -142,9 +149,25 @@ class RideServiceTest {
                 "PIX"
         );
 
+        when(jwtDecoder.decode("token")).thenReturn(org.mockito.Mockito.mock(Jwt.class));
         when(routeRepository.findById(invalidRouteId)).thenReturn(Optional.empty());
 
         assertThrows(ResponseStatusException.class, () -> rideService.scheduleRide(request, "Bearer token"));
+    }
+
+    @Test
+    @DisplayName("Deve lançar ResponseStatusException quando o token JWT falhar na decodificação")
+    void shouldThrowExceptionWhenJwtDecodeFails() {
+        ScheduleRideRequest request = new ScheduleRideRequest(
+                passengerId,
+                routeId,
+                true,
+                "PIX"
+        );
+
+        when(jwtDecoder.decode("token-invalido")).thenThrow(new JwtException("Assinatura inválida"));
+
+        assertThrows(ResponseStatusException.class, () -> rideService.scheduleRide(request, "Bearer token-invalido"));
     }
 
     @Test
