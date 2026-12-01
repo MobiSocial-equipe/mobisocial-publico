@@ -89,7 +89,7 @@ git commit -m "docs: atualiza documentacao do projeto para o Tema 13 (MobiSocial
 - O título do Pull Request deve seguir o padrão do Conventional Commits (ex.: `feat: implementa agendamento de corrida compartilhada (RF03)`).
 - Descreva de forma objetiva o que foi modelado ou codificado e como testar (ex.: comando para subir o Structurizr ou requisição `POST /api/rides` para testar a fila `payments.process`).
 - **Regra de Conformidade C4 (Obrigatória):** Na Etapa 3, qualquer classe, pacote ou componente criado no código Spring Boot deve possuir exatamente a mesma nomenclatura definida nos diagramas de Nível 3 e Nível 4, seguindo a lista canônica do projeto:
-  - **Configuração (`config`):** `RabbitMQConfig`, `SecurityConfig`
+  - **Configuração (`config`):** `RabbitMQConfig`, `SecurityConfig`, `OpenApiConfig`
   - **Contratos de Evento (`event`):** `RideScheduledEvent`, `PaymentProcessedEvent`
   - **Serviço de Usuários (`user`):** `AuthController`, `UserController`, `AuthService`, `UserService`, `UserRepository`
   - **Serviço de Rotas e Corridas (`ride`):** `RouteController`, `RideController`, `RideService`, `RouteMatchingComponent`, `UserServiceClient`, `MapsClient`, `RideEventPublisher`, `RouteRepository`, `RideRepository`
