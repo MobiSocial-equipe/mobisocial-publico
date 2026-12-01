@@ -24,6 +24,7 @@ docker compose up -d
 
 - **RabbitMQ (AMQP):** `localhost:5672` | **Painel Web:** `http://localhost:15672`
 - **PostgreSQL:** `localhost:5433` *(mapeada na 5433 do host para evitar conflito com instalações locais na 5432)*
+- **JWT:** defina `JWT_SECRET` como uma chave aleatória com pelo menos 32 bytes (por exemplo, `openssl rand -base64 32`); não reutilize senhas de banco ou mensageria.
 
 ## 2. Migrations de Banco de Dados (Flyway)
 
@@ -68,9 +69,10 @@ curl -X POST http://localhost:8080/api/users \
     "name": "Ana Silva",
     "email": "ana@alu.ufc.br",
     "password": "senha-segura",
-    "tariffProfile": "ESTUDANTE"
+    "tariffProfile": "STUDENT"
   }'
 ```
+O cadastro retorna um `id` UUID e nunca retorna a senha armazenada (hash BCrypt).
 
 2. **Autenticar usuário para obter o token JWT (`POST /api/auth/login`):**
 ```bash
@@ -81,6 +83,7 @@ curl -X POST http://localhost:8080/api/auth/login \
     "password": "senha-segura"
   }'
 ```
+Use o valor `accessToken` retornado como token Bearer. JWT requer `JWT_SECRET` com pelo menos 32 bytes, configurado no `.env`.
 
 3. **Agendar corrida compartilhada com JWT (`POST /api/rides`):**
 ```bash
@@ -88,9 +91,11 @@ curl -X POST http://localhost:8080/api/rides \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer <TOKEN_JWT>" \
   -d '{
-    "passengerId": 1,
-    "routeId": 10,
+    "passengerId": "<UUID_DO_USUARIO>",
+    "routeId": "<UUID_DA_ROTA>",
     "sharedRide": true,
     "paymentMethod": "PIX"
   }'
 ```
+
+Os endpoints `GET /api/users/{id}` e `GET /api/users/{id}/tariff-profile` exigem JWT e só permitem acesso ao próprio usuário. O perfil tarifário pode ser atualizado pelo próprio usuário com `PATCH /api/users/{id}/tariff-profile` e corpo `{"tariffProfile":"STUDENT"}`.
