@@ -107,25 +107,6 @@ textarea {
   z-index: 2;
 }
 
-/* Subtle bottom-right slide index (omitted on Slide 1 and Slide 16) */
-.slide[data-slide-label]::after {
-  content: attr(data-slide-label);
-  position: absolute;
-  bottom: 14px;
-  right: 24px;
-  opacity: 0.35;
-  pointer-events: none;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--ink-secondary);
-  z-index: 3;
-}
-
-.slide--dark[data-slide-label]::after {
-  color: #C4CBD8;
-}
-
 .slide--blueprint {
   background-color: var(--bg-light);
   background-image: radial-gradient(rgba(24, 28, 34, 0.05) 1px, transparent 1px);
@@ -174,7 +155,7 @@ textarea {
 .slide-body--centered,
 .slide-body--stage {
   justify-content: flex-start;
-  padding: clamp(32px, 4.8vh, 52px) clamp(20px, 2.6vw, 42px) clamp(56px, 6.8vh, 74px);
+  padding: clamp(28px, 4.4vh, 48px) clamp(40px, 4.5vw, 84px) clamp(52px, 6.4vh, 70px);
 }
 
 .slide-body--stage {
@@ -183,12 +164,12 @@ textarea {
 
 body.is-fullscreen .slide-body--centered,
 body.is-fullscreen .slide-body--stage {
-  padding-bottom: clamp(26px, 4vh, 44px);
+  padding-bottom: clamp(24px, 3.6vh, 40px);
 }
 
 .slide-inner {
   width: 100%;
-  max-width: 1480px;
+  max-width: none;
   margin: 0 auto;
   flex: 1;
   min-height: 0;
@@ -220,14 +201,12 @@ body.is-fullscreen .slide-body--stage {
   flex-shrink: 0;
   margin-top: auto;
   padding-top: clamp(8px, 1.1vh, 12px);
-  padding-right: 64px;
   border-top: 1px solid var(--border-subtle);
 }
 
 .slide-footer--plain {
   border-top: none;
   padding-top: 0;
-  padding-right: 0;
 }
 
 .slide-title-row {
@@ -241,12 +220,12 @@ body.is-fullscreen .slide-body--stage {
 .slide-kicker {
   display: inline-block;
   font-family: var(--font-mono);
-  font-size: clamp(11px, 1.38vh, 13.5px);
+  font-size: clamp(11px, 1.38vh, 14px);
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--brand-terracotta);
-  margin-bottom: 5px;
+  margin-bottom: 4px;
 }
 
 .slide--dark .slide-kicker {
@@ -257,7 +236,7 @@ body.is-fullscreen .slide-body--stage {
   margin: 0;
   font-family: var(--font-display);
   font-weight: 800;
-  font-size: clamp(1.6rem, min(2.75vw, 4.3vh), 2.65rem);
+  font-size: clamp(1.6rem, min(2.55vw, 4.05vh), 2.55rem);
   letter-spacing: -0.025em;
   line-height: 1.12;
   color: var(--ink-primary);
@@ -268,8 +247,8 @@ body.is-fullscreen .slide-body--stage {
 }
 
 .slide-subtitle {
-  margin: 6px 0 0;
-  font-size: clamp(13px, 1.72vh, 16.5px);
+  margin: 5px 0 0;
+  font-size: clamp(13px, 1.65vh, 17px);
   color: var(--ink-secondary);
   line-height: 1.38;
 }
@@ -282,9 +261,9 @@ body.is-fullscreen .slide-body--stage {
 .card {
   background: var(--surface-white);
   border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-card);
+  border-radius: 16px;
   box-shadow: var(--shadow-card);
-  padding: clamp(13px, 1.85vh, 22px) clamp(15px, 1.75vw, 24px);
+  padding: clamp(14px, 2.1vh, 26px) clamp(16px, 1.85vw, 28px);
 }
 
 .card--amber-soft {
@@ -308,7 +287,7 @@ body.is-fullscreen .slide-body--stage {
   margin: 0 0 6px;
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: clamp(14px, 1.9vh, 19px);
+  font-size: clamp(15.5px, 2.2vh, 22.5px);
   letter-spacing: -0.015em;
   line-height: 1.25;
   color: var(--ink-primary);
@@ -320,8 +299,8 @@ body.is-fullscreen .slide-body--stage {
 
 .card-text {
   margin: 0;
-  font-size: clamp(12.2px, 1.62vh, 15.6px);
-  line-height: 1.46;
+  font-size: clamp(13.2px, 1.85vh, 18.5px);
+  line-height: 1.48;
   color: var(--ink-secondary);
 }
 
@@ -365,10 +344,10 @@ code,
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 2px 9px;
+  padding: 3px 11px;
   border-radius: var(--radius-pill);
   font-family: var(--font-mono);
-  font-size: clamp(9.5px, 1.18vh, 11.5px);
+  font-size: clamp(10.5px, 1.38vh, 13.5px);
   font-weight: 600;
   line-height: 1.4;
   white-space: nowrap;
@@ -441,19 +420,19 @@ code,
 .grid-2 {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(8px, 1.05vw, 12px);
+  gap: clamp(10px, 1.25vw, 18px);
 }
 
 .grid-3 {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(8px, 1.05vw, 12px);
+  gap: clamp(10px, 1.25vw, 18px);
 }
 
 .grid-4 {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: clamp(8px, 1vw, 12px);
+  gap: clamp(10px, 1.25vw, 18px);
 }
 
 .flex-col {
@@ -467,12 +446,12 @@ code,
   padding-left: 1.15em;
   display: flex;
   flex-direction: column;
-  gap: clamp(4px, 0.65vh, 7px);
+  gap: clamp(5px, 0.85vh, 10px);
 }
 
 .bullet-list li {
-  font-size: clamp(12px, 1.56vh, 15px);
-  line-height: 1.44;
+  font-size: clamp(13px, 1.8vh, 18px);
+  line-height: 1.46;
   color: var(--ink-secondary);
 }
 
@@ -496,7 +475,7 @@ code,
 
 .subtle-footnote {
   margin: 0;
-  font-size: clamp(11px, 1.32vh, 12.5px);
+  font-size: clamp(12px, 1.55vh, 15.5px);
   color: var(--ink-secondary);
   line-height: 1.4;
 }
@@ -506,20 +485,20 @@ code,
   align-items: center;
   justify-content: center;
   text-align: center;
-  padding: clamp(40px, 6vh, 72px) clamp(20px, 2.6vw, 42px);
+  padding: clamp(36px, 5.5vh, 68px) clamp(40px, 4.5vw, 84px);
 }
 
 .cover-stack {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: clamp(12px, 2vh, 20px);
-  max-width: 960px;
+  gap: clamp(16px, 2.6vh, 28px);
+  max-width: min(1240px, 92vw);
 }
 
 .cover-context {
   font-family: var(--font-mono);
-  font-size: clamp(11px, 1.38vh, 13.5px);
+  font-size: clamp(13px, 1.75vh, 18px);
   font-weight: 500;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -527,36 +506,36 @@ code,
 }
 
 .cover-wordmark {
-  font-size: clamp(4.2rem, min(10vw, 15vh), 7.8rem);
+  font-size: clamp(5rem, min(11.5vw, 17.5vh), 9.2rem);
   color: #FFFFFF;
   margin: 0;
 }
 
 .cover-subtitle {
   margin: 0;
-  font-size: clamp(15px, 2.2vh, 21px);
+  font-size: clamp(18px, 2.7vh, 28px);
   font-weight: 500;
   color: #DCE2EC;
   line-height: 1.4;
 }
 
 .cover-rule {
-  width: 56px;
-  height: 2px;
+  width: 72px;
+  height: 3px;
   background: var(--brand-amber);
   border-radius: 2px;
   margin: clamp(2px, 0.5vh, 6px) 0;
 }
 
 .cover-authors {
-  font-size: clamp(12.5px, 1.65vh, 15.5px);
+  font-size: clamp(15px, 2.15vh, 22px);
   line-height: 1.65;
   color: #B4BCC9;
 }
 
 .cover-meta-line {
   font-family: var(--font-mono);
-  font-size: clamp(11px, 1.32vh, 13px);
+  font-size: clamp(13px, 1.7vh, 17px);
   color: #8E97A6;
 }
 
@@ -570,7 +549,7 @@ code,
 
 .card-num {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: clamp(12px, 1.45vh, 14.5px);
   font-weight: 700;
   color: var(--brand-terracotta);
 }
@@ -583,11 +562,11 @@ code,
 }
 
 .actor-cell {
-  padding: clamp(8px, 1.1vh, 11px) 10px 4px 0;
+  padding: clamp(10px, 1.4vh, 15px) 14px 6px 0;
 }
 
 .actor-cell:nth-child(2n) {
-  padding-left: 12px;
+  padding-left: 14px;
   padding-right: 0;
   border-left: 1px solid var(--border-subtle);
 }
@@ -600,15 +579,15 @@ code,
 .actor-cell__title {
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: clamp(12.5px, 1.62vh, 15.5px);
+  font-size: clamp(14px, 1.9vh, 18.5px);
   color: var(--ink-primary);
   margin-bottom: 3px;
 }
 
 .actor-cell__desc {
   margin: 0;
-  font-size: clamp(11.5px, 1.45vh, 14px);
-  line-height: 1.4;
+  font-size: clamp(12.5px, 1.65vh, 16px);
+  line-height: 1.42;
   color: var(--ink-secondary);
 }
 
@@ -629,9 +608,9 @@ code,
 .panel-list-head {
   font-family: var(--font-display);
   font-weight: 800;
-  font-size: clamp(13px, 1.65vh, 15.5px);
+  font-size: clamp(15px, 2.05vh, 20px);
   color: var(--ink-primary);
-  padding-bottom: clamp(7px, 1vh, 10px);
+  padding-bottom: clamp(8px, 1.15vh, 12px);
   margin: 0;
 }
 
@@ -643,21 +622,21 @@ code,
 
 .uniform-row {
   border-top: 1px solid var(--border-subtle);
-  padding: clamp(9px, 1.35vh, 15px) 0;
+  padding: clamp(9px, 1.45vh, 18px) 0;
   display: flex;
   align-items: flex-start;
-  gap: 10px;
+  gap: 12px;
 }
 
 .uniform-row--driver {
   border-left: 3px solid var(--accent-teal);
-  padding-left: 10px;
+  padding-left: 12px;
 }
 
 .uniform-row__title {
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: clamp(12.8px, 1.68vh, 16px);
+  font-size: clamp(13.5px, 1.88vh, 18.5px);
   color: var(--ink-primary);
   line-height: 1.25;
   margin-bottom: 3px;
@@ -665,10 +644,14 @@ code,
 
 .uniform-row__ref {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: clamp(11.5px, 1.4vh, 14px);
   font-weight: 600;
   color: var(--accent-teal);
-  margin-left: 6px;
+  margin-left: 7px;
+}
+
+.uniform-row .card-text {
+  font-size: clamp(12.5px, 1.68vh, 16.5px);
 }
 
 /* ==================== SLIDE 4: ADR MATRIX ==================== */
@@ -685,21 +668,21 @@ code,
 .adr-matrix-table th {
   text-align: left;
   font-family: var(--font-mono);
-  font-size: clamp(10.5px, 1.28vh, 12.5px);
+  font-size: clamp(11.5px, 1.45vh, 14.5px);
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.04em;
   color: var(--brand-terracotta);
   background: var(--bg-light);
-  padding: clamp(11px, 1.45vh, 16px) clamp(14px, 1.6vw, 22px);
+  padding: clamp(12px, 1.65vh, 19px) clamp(16px, 1.7vw, 26px);
   border-bottom: 1px solid var(--border-subtle);
 }
 
 .adr-matrix-table td {
-  padding: clamp(15px, 2.3vh, 26px) clamp(14px, 1.6vw, 22px);
+  padding: clamp(16px, 2.7vh, 32px) clamp(16px, 1.7vw, 26px);
   border-bottom: 1px solid var(--border-subtle);
   vertical-align: top;
-  font-size: clamp(12.5px, 1.65vh, 15.5px);
+  font-size: clamp(13.5px, 1.88vh, 18.5px);
   line-height: 1.46;
   color: var(--ink-secondary);
 }
@@ -718,7 +701,7 @@ code,
 .adr-num-anchor {
   font-family: var(--font-display);
   font-weight: 800;
-  font-size: clamp(1.5rem, 3vh, 2.4rem);
+  font-size: clamp(1.8rem, 3.6vh, 3rem);
   line-height: 1;
   color: rgba(201, 100, 26, 0.28);
   letter-spacing: -0.04em;
@@ -727,7 +710,7 @@ code,
 .adr-id-title {
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: clamp(14px, 1.85vh, 18px);
+  font-size: clamp(15px, 2.1vh, 21px);
   color: var(--ink-primary);
   margin-top: 6px;
 }
@@ -736,14 +719,14 @@ code,
 .metric-anchor {
   display: flex;
   align-items: baseline;
-  gap: 8px;
+  gap: 9px;
   margin: clamp(4px, 0.7vh, 8px) 0 2px;
 }
 
 .metric-anchor__val {
   font-family: var(--font-display);
   font-weight: 800;
-  font-size: clamp(1.55rem, 3.1vh, 2.5rem);
+  font-size: clamp(1.85rem, 3.7vh, 3.1rem);
   line-height: 1;
   letter-spacing: -0.03em;
   color: var(--accent-teal);
@@ -759,7 +742,7 @@ code,
 
 .metric-anchor__lbl {
   font-family: var(--font-mono);
-  font-size: clamp(10.5px, 1.28vh, 12.5px);
+  font-size: clamp(11.5px, 1.5vh, 15px);
   font-weight: 600;
   color: var(--ink-secondary);
 }
@@ -776,23 +759,28 @@ code,
 
 .adr-block {
   border-top: 1px solid var(--border-subtle);
-  padding: clamp(10px, 1.4vh, 16px) 0;
+  padding: clamp(10px, 1.55vh, 19px) 0;
 }
 
 .adr-block--warn {
   border-left: 3px solid var(--brand-terracotta);
-  padding-left: 9px;
+  padding-left: 11px;
   margin-top: 2px;
 }
 
 .adr-block-label {
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: clamp(11px, 1.38vh, 13.5px);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
   color: var(--brand-terracotta);
-  margin-bottom: 3px;
+  margin-bottom: 4px;
+}
+
+.adr-compare-card .card-text,
+.adr-compare-card .bullet-list li {
+  font-size: clamp(12.5px, 1.68vh, 16.5px);
 }
 
 .adr-block-label--ok {
@@ -854,7 +842,7 @@ code,
 }
 
 .diagram-caption__name {
-  font-size: clamp(11px, 1.32vh, 12.8px);
+  font-size: clamp(12px, 1.48vh, 14.5px);
   font-weight: 600;
   color: var(--ink-primary);
   white-space: nowrap;
@@ -864,7 +852,7 @@ code,
 
 .zoom-hint {
   font-family: var(--font-mono);
-  font-size: clamp(10.5px, 1.2vh, 11.5px);
+  font-size: clamp(11.5px, 1.38vh, 13.5px);
   font-weight: 600;
   color: var(--ink-secondary);
   flex-shrink: 0;
@@ -886,8 +874,10 @@ code,
 }
 
 .c4-n1-split .diagram-canvas {
+  flex: 1 1 auto;
+  width: 100%;
   aspect-ratio: 2380 / 1250;
-  max-height: min(58vh, 530px);
+  max-height: min(64vh, 660px);
 }
 
 .n1-aside {
@@ -895,11 +885,11 @@ code,
   flex-direction: column;
   justify-content: center;
   gap: 0;
-  padding: clamp(14px, 2vh, 22px) clamp(16px, 1.8vw, 24px);
+  padding: clamp(16px, 2.3vh, 28px) clamp(18px, 2vw, 28px);
 }
 
 .n1-section {
-  padding: clamp(10px, 1.45vh, 16px) 0;
+  padding: clamp(11px, 1.65vh, 20px) 0;
   border-top: 1px solid var(--border-subtle);
 }
 
@@ -910,7 +900,7 @@ code,
 
 .n1-aside .card-text,
 .n1-aside .bullet-list li {
-  font-size: clamp(11.5px, 1.45vh, 13.8px);
+  font-size: clamp(12.5px, 1.68vh, 16.5px);
 }
 
 .c4-n2-layout {
@@ -931,11 +921,15 @@ code,
 }
 
 .c4-n2-cards .card {
-  padding: clamp(9px, 1.2vh, 14px) clamp(11px, 1.25vw, 16px);
+  padding: clamp(10px, 1.45vh, 18px) clamp(13px, 1.4vw, 20px);
+}
+
+.c4-n2-cards .actor-cell__title {
+  font-size: clamp(13px, 1.7vh, 16.5px);
 }
 
 .c4-n2-cards .actor-cell__desc {
-  font-size: clamp(10.8px, 1.3vh, 12.8px);
+  font-size: clamp(11.5px, 1.48vh, 14.5px);
 }
 
 /* ==================== SLIDES 8, 9, 10: INTERACTIVE TABS & GRIDS ==================== */
@@ -961,8 +955,8 @@ code,
   background: var(--surface-white);
   color: var(--ink-secondary);
   border-radius: var(--radius-pill);
-  padding: clamp(5px, 0.7vh, 7px) clamp(10px, 1.1vw, 14px);
-  font-size: clamp(11px, 1.3vh, 12.8px);
+  padding: clamp(6px, 0.85vh, 9px) clamp(12px, 1.25vw, 18px);
+  font-size: clamp(12px, 1.48vh, 14.5px);
   font-weight: 600;
   cursor: pointer;
   transition: all 0.15s ease;
@@ -1020,17 +1014,17 @@ code,
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: clamp(8px, 1.05vh, 12px) clamp(12px, 1.4vw, 16px);
+  padding: clamp(10px, 1.35vh, 16px) clamp(14px, 1.5vw, 22px);
   flex-shrink: 0;
 }
 
 .diagram-info-bar .card-text {
-  font-size: clamp(11.2px, 1.38vh, 13.5px);
+  font-size: clamp(12px, 1.52vh, 15px);
 }
 
 .comp-mono-list {
   font-family: var(--font-mono);
-  font-size: clamp(10px, 1.2vh, 11.5px);
+  font-size: clamp(11px, 1.38vh, 13.5px);
   color: var(--ink-secondary);
   text-align: right;
   max-width: 46%;
@@ -1077,14 +1071,14 @@ code,
 
 .matrix-wrap--centered {
   width: 100%;
-  max-width: 1320px;
+  max-width: none;
   margin: 0 auto;
 }
 
 .trace-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: clamp(11.8px, 1.58vh, 14.8px);
+  font-size: clamp(12.5px, 1.72vh, 16.5px);
 }
 
 .trace-table th {
@@ -1092,17 +1086,17 @@ code,
   font-family: var(--font-display);
   font-weight: 700;
   color: var(--ink-primary);
-  padding: clamp(11px, 1.45vh, 16px) 14px;
+  padding: clamp(12px, 1.65vh, 19px) 16px;
   border-bottom: 1px solid var(--border-subtle);
   background: var(--bg-light);
 }
 
 .trace-table td {
-  padding: clamp(11px, 1.75vh, 19px) 14px;
+  padding: clamp(12px, 2vh, 23px) 16px;
   border-bottom: 1px solid var(--border-subtle);
   color: var(--ink-secondary);
   vertical-align: middle;
-  line-height: 1.4;
+  line-height: 1.42;
 }
 
 .trace-table tr:last-child td {
@@ -1113,14 +1107,14 @@ code,
 .endpoint-list {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 5px 8px;
+  gap: clamp(6px, 0.8vh, 10px) clamp(8px, 1vw, 14px);
 }
 
 .endpoint-item {
   display: flex;
   align-items: center;
-  gap: 7px;
-  padding: clamp(5px, 0.68vh, 7px) 9px;
+  gap: 8px;
+  padding: clamp(6px, 0.9vh, 11px) 12px;
   border-radius: 9px;
   background: var(--bg-light);
   border: 1px solid var(--border-subtle);
@@ -1129,7 +1123,7 @@ code,
 
 .endpoint-item__path {
   font-family: var(--font-mono);
-  font-size: clamp(10px, 1.24vh, 12px);
+  font-size: clamp(11px, 1.45vh, 14.5px);
   font-weight: 600;
   color: var(--ink-primary);
   white-space: nowrap;
@@ -1138,7 +1132,7 @@ code,
 }
 
 .endpoint-item__desc {
-  font-size: clamp(10px, 1.18vh, 11.5px);
+  font-size: clamp(10.5px, 1.35vh, 13.5px);
   color: var(--ink-secondary);
   margin-left: auto;
   white-space: nowrap;
@@ -1152,7 +1146,7 @@ code,
 }
 
 .async-pipeline .card-text {
-  font-size: clamp(11.5px, 1.48vh, 14px);
+  font-size: clamp(12px, 1.6vh, 15.5px);
 }
 
 /* ==================== SLIDE 15: ROADMAP TIMELINE ==================== */
@@ -1160,14 +1154,14 @@ code,
   position: relative;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(8px, 1.05vw, 12px);
-  margin-bottom: clamp(4px, 0.8vh, 10px);
+  gap: clamp(10px, 1.25vw, 18px);
+  margin-bottom: clamp(8px, 1.4vh, 16px);
 }
 
 .roadmap-track::before {
   content: '';
   position: absolute;
-  top: 17px;
+  top: clamp(18px, 2.2vh, 24px);
   left: 16.66%;
   right: 16.66%;
   height: 2px;
@@ -1182,18 +1176,18 @@ code,
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
 }
 
 .roadmap-node {
-  width: 34px;
-  height: 34px;
+  width: clamp(36px, 4.4vh, 48px);
+  height: clamp(36px, 4.4vh, 48px);
   border-radius: 50%;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: clamp(13px, 1.6vh, 16px);
   font-weight: 700;
   color: #FFFFFF;
   background: var(--accent-teal);
@@ -1210,7 +1204,7 @@ code,
 
 .roadmap-lbl {
   font-family: var(--font-mono);
-  font-size: clamp(10.5px, 1.3vh, 12px);
+  font-size: clamp(11.5px, 1.48vh, 14.5px);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -1224,7 +1218,7 @@ code,
   font-family: var(--font-mono);
   font-weight: 700;
   color: var(--brand-terracotta);
-  font-size: 1.05rem;
+  font-size: 1.2rem;
 }
 
 .fare-box {
@@ -1232,7 +1226,7 @@ code,
   align-items: center;
   justify-content: space-between;
   gap: 14px;
-  padding: clamp(9px, 1.15vh, 12px) clamp(12px, 1.4vw, 16px);
+  padding: clamp(11px, 1.5vh, 18px) clamp(15px, 1.7vw, 24px);
 }
 
 /* ==================== SLIDE 13: LIVE SWAGGER DEMO ==================== */
@@ -1256,9 +1250,9 @@ code,
   background: rgba(240, 173, 86, 0.12);
   color: #FCE2B6;
   border-radius: var(--radius-pill);
-  padding: 4px 11px;
+  padding: 5px 13px;
   font-family: var(--font-mono);
-  font-size: clamp(10px, 1.2vh, 11.8px);
+  font-size: clamp(11px, 1.38vh, 13.5px);
   font-weight: 500;
   cursor: pointer;
   transition: background 0.15s ease;
@@ -1291,8 +1285,8 @@ code,
   display: grid;
   grid-template-columns: auto auto 1fr auto;
   align-items: center;
-  gap: 9px;
-  padding: clamp(6px, 0.85vh, 9px) clamp(10px, 1.1vw, 13px);
+  gap: 10px;
+  padding: clamp(7px, 1.1vh, 13px) clamp(12px, 1.3vw, 16px);
   border-radius: 11px;
   background: var(--surface-dark);
   border: 1px solid rgba(255, 255, 255, 0.09);
@@ -1354,13 +1348,13 @@ code,
   align-items: center;
   gap: 6px;
   font-family: var(--font-mono);
-  font-size: clamp(10.5px, 1.3vh, 12.4px);
+  font-size: clamp(11.5px, 1.5vh, 15px);
   font-weight: 600;
   color: #FFFFFF;
 }
 
 .demo-step__sub {
-  font-size: clamp(10px, 1.18vh, 11.5px);
+  font-size: clamp(10.5px, 1.35vh, 13.5px);
   color: #B4BCC9;
   white-space: nowrap;
   overflow: hidden;
@@ -1371,10 +1365,38 @@ code,
 .demo-inspector {
   display: flex;
   flex-direction: column;
-  gap: clamp(8px, 1.05vh, 11px);
-  padding: clamp(11px, 1.45vh, 16px) clamp(13px, 1.45vw, 18px);
+  gap: clamp(10px, 1.35vh, 15px);
+  padding: clamp(14px, 1.9vh, 22px) clamp(16px, 1.7vw, 24px);
   min-height: 0;
   overflow: hidden;
+}
+
+#demoProgressText {
+  font-size: clamp(12px, 1.48vh, 14.5px);
+  color: var(--brand-amber);
+  font-weight: 700;
+}
+
+#demoDetailTitle {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(15px, 2vh, 19px);
+  color: #FFFFFF;
+}
+
+#demoDetailNote {
+  font-size: clamp(12px, 1.52vh, 14.8px);
+  color: #C2C9D6;
+  margin-top: 3px;
+}
+
+.demo-observe-box {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 10px;
+  padding: clamp(9px, 1.2vh, 13px) clamp(11px, 1.2vw, 15px);
+  font-size: clamp(11.5px, 1.45vh, 14px);
+  color: #D5DCE6;
 }
 
 .demo-progress-row {
@@ -1401,16 +1423,16 @@ code,
 
 .demo-json {
   flex: 1;
-  min-height: 120px;
-  max-height: 260px;
+  min-height: 140px;
+  max-height: min(32vh, 360px);
   margin: 0;
-  padding: clamp(8px, 1.1vh, 12px);
+  padding: clamp(10px, 1.4vh, 16px);
   border-radius: 10px;
   background: #13161C;
   border: 1px solid rgba(255, 255, 255, 0.08);
   color: #E6EDF6;
   font-family: var(--font-mono);
-  font-size: clamp(10px, 1.24vh, 12px);
+  font-size: clamp(11px, 1.45vh, 14px);
   line-height: 1.45;
   overflow: auto;
   white-space: pre-wrap;
@@ -1430,8 +1452,8 @@ code,
   background: var(--brand-amber);
   color: var(--ink-primary);
   border-radius: var(--radius-pill);
-  padding: 6px 13px;
-  font-size: clamp(11px, 1.3vh, 12.5px);
+  padding: 8px 16px;
+  font-size: clamp(12px, 1.48vh, 14.5px);
   font-weight: 700;
   cursor: pointer;
 }
@@ -1446,8 +1468,8 @@ code,
   background: transparent;
   color: #E3E8F0;
   border-radius: var(--radius-pill);
-  padding: 5px 12px;
-  font-size: clamp(11px, 1.3vh, 12.5px);
+  padding: 8px 16px;
+  font-size: clamp(12px, 1.48vh, 14.5px);
   font-weight: 600;
   cursor: pointer;
 }
@@ -1462,18 +1484,18 @@ code,
   align-items: center;
   justify-content: center;
   text-align: center;
-  padding: clamp(40px, 6vh, 72px) clamp(20px, 2.6vw, 42px);
+  padding: clamp(36px, 5.5vh, 68px) clamp(40px, 4.5vw, 84px);
 }
 
 .closing-stack {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: clamp(14px, 2.2vh, 22px);
+  gap: clamp(18px, 2.8vh, 30px);
 }
 
 .closing-wordmark {
-  font-size: clamp(3.6rem, min(8.5vw, 13vh), 6.4rem);
+  font-size: clamp(4.4rem, min(10vw, 15.5vh), 8.2rem);
   color: #FFFFFF;
   margin: 0;
 }
@@ -1482,7 +1504,7 @@ code,
   margin: 0;
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: clamp(1.35rem, min(2.6vw, 4vh), 2.25rem);
+  font-size: clamp(1.6rem, min(3.1vw, 4.8vh), 2.85rem);
   letter-spacing: -0.015em;
   color: #E5EAF2;
 }
@@ -1836,7 +1858,7 @@ body.is-fullscreen .fullscreen-hide {
 
   .slide-body--centered,
   .slide-body--stage {
-    padding: 28px 34px !important;
+    padding: 28px 44px !important;
   }
 
   .tab-stage[data-print-grid="5"] {

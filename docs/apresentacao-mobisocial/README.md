@@ -5,7 +5,7 @@ Apresentação web em HTML, CSS e JavaScript puros para a defesa da disciplina d
 ## Como Abrir
 
 - **Direto no navegador:** abra [`index.html`](./index.html) com duplo clique (`file://...`) ou via servidor estático local (ex.: `npx serve docs` ou extensão Live Server).
-- Todos os **13 diagramas Structurizr (`.svg`)** são carregados diretamente de `../c4/.structurizr/1/svgs/` sem etapa de build.
+- Todos os **13 diagramas Structurizr (`.svg`)** estão autocontidos em [`./assets/diagrams/`](./assets/diagrams/) (espelhados de `docs/c4/.structurizr/1/svgs/`), garantindo carregamento via `file://`, servidores estáticos ou compartilhamento direto da pasta, sem etapa de build.
 
 ## Atalhos de Teclado
 
